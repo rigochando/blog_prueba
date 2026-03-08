@@ -1,0 +1,30 @@
+name: "BLOG_RCV"
+title: "Rigoberto Chandomi Blog"
+description: |
+  Ingenieria Petrolera, Programación y mas!
+output_dir: "_site"
+
+    
+navbar:
+  logo:
+    image: images/perfil2.png
+  right:
+    - text: "Home"
+      href: index.html
+    - text: "About"
+      href: about.html
+    - text: "Aplicaciones WEB"
+      menu:
+        - text: "PetroCalR"
+          href: PetroCalR-calculadora-ingenieria-petrolera.html 
+        - text: "PetroShiny (pronto)"
+      href: app.html
+    - icon: fa fa-github
+      href: https://github.com/rigochando
+    - icon: fa fa-twitter
+      href: https://twitter.com/ChandomiVazquez
+    - icon: fab fa-instagram
+      href: https://www.instagram.com/rigopetrodata/
+    - icon: fa fa-linkedin
+      href: https://www.linkedin.com/in/rigobertochandomi/
+output: distill::distill_article

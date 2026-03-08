@@ -1,0 +1,20 @@
+Version: 1.0
+ProjectId: c3f95154-a645-4627-9bf8-6034aefbc3d4
+
+RestoreWorkspace: Default
+SaveWorkspace: Default
+AlwaysSaveHistory: Default
+
+EnableCodeIndexing: Yes
+UseSpacesForTab: Yes
+NumSpacesForTab: 2
+Encoding: UTF-8
+
+RnwWeave: Sweave
+LaTeX: pdfLaTeX
+
+BuildType: Website
+
+PythonType: system
+PythonVersion: 3.13.1
+PythonPath: C:/Python313/python.exe

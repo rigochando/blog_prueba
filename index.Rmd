@@ -1,0 +1,14 @@
+---
+title: "Rigoberto Chandomi Blog"
+site: distill::distill_website
+listing: posts
+---
+
+
+<br>
+
+```{r, echo = FALSE,  fig.align='center', out.width='100%'}
+
+knitr::include_graphics("images/Portada Facebook.png")
+
+```

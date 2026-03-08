@@ -1,0 +1,16 @@
+"0","# Cargamos los datos del archivo Production_Data.csv."
+"0","file_path <- ""Production_Data.csv"""
+"0","df <- read_csv(file_path)"
+"2","[1mRows: [22m[34m6192[39m [1mColumns: [22m[34m4[39m"
+"2","[36m──[39m [1mColumn specification[22m [36m────────────────────────────────────────────────────────────────────────────────────────────────────────[39m
+[1mDelimiter:[22m "",""
+[31mchr[39m (3): Well, Fluid, Date
+[32mdbl[39m (1): Rate"
+"2","
+[36mℹ[39m Use `spec()` to retrieve the full column specification for this data.
+[36mℹ[39m Specify the column types or set `show_col_types = FALSE` to quiet this message."
+"0","# Convertimos la columna de fecha al formato adecuado"
+"0","df$Date <- dmy(df$Date)"
+"0",""
+"0","# Exploramos los datos disponibles"
+"0","head(df)"

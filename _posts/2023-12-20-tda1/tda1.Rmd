@@ -1,0 +1,73 @@
+---
+title: "Técnica de síntesis directa de Tiab (1993)"
+description: |
+  Ejemplo en excel usando el método TDS para un yacimiento homogéneo con flujo radial y comportamiento infinito para la estimación de parámetros    tales como coeficiente de almacenamiento, factor de daño y permeabilidad de una prueba de decremento o incremento de presión
+author:
+  - name: Rigoberto Chandomi
+    url: https://www.linkedin.com/in/rigobertochandomi/
+date: 2023-12-20
+preview: TDS_1.png
+output:
+  distill::distill_article:
+    self_contained: false
+categories:
+  - Excel
+  - Ingenería de yacimientos
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+
+La técnica de síntesis directa de Tiab (TDS) fue creada por Tiab (1993) y proporciona una solución práctica mediante la lectura de puntos característicos a partir de un gráfico log-log de la presión y la función derivada de la presión. Puede utilizarse para estimar la permeabilidad, el factor de daño y el coeficiente de almacenamiento sin utilizar curvas tipo. 
+
+Procedimiento recomendado
+
+1. Identificar la parte horizontal de la derivada correspondiente al flujo radial infinito (IARF)
+2. Trazar una línea horizontal a través de los datos del IARF y leer el valor de la derivada durante el flujo radial 
+3. Elegir un tiempo conveniente, , durante IARF y trazar una línea vertical que intercepte la curva de cambio de presión. 
+4. Trazar una línea horizontal desde el punto de intersección de la línea vertical hasta el eje y, y leer el cambio de presión 
+5. Calcular la permeabilidad a partir de
+
+$$ k = \frac{70.6q \mu B}{h(t* \Delta P')_r}$$
+
+6. Calcular el factor de daño con:
+
+$$ s= \frac{1}{2}\left[\frac{\Delta P_r}{(t* \Delta P')_r}  - ln \left(\frac{kt_r}{1688* \phi \mu c_tr_w^2} \right) \right] $$
+
+7. Trazar una línea con pendiente 1 a través de los datos que corresponden al almacenamiento
+8. leer las coordenas de cualquier punto sobre la línea con pendiente unitaria
+9. Calcular el coeficiente de almacenamiento con:
+
+$$ C = \frac{qBt}{24(t* \Delta P')}$$
+
+Definición de puntos característicos 
+
+![](TDS_1.png){width=100%}
+
+
+Ejemplo en Excel usando el método TDS
+Datos de [1]
+
+![](data.png){width=100%}
+
+En la siguiente imagen se muestran los puntos característicos definidos y los parámetros estimados con las ecuaciones anteriores 
+
+![](results.png){width=100%}
+
+[Archivo Excel](https://github.com/chatosolutions/ChatoSolutionsPage/blob/gh-pages/posts/2022-01-22-tds1/TDS_example.xlsx?raw=true)
+
+Referencias 
+
+1. Spivey, J. & Lee, J. (2013) Applied well test interpretation. Society of petroleum engineers
+2. Escobar, F.H. (2019) Novel, integrated and revolutionary well test interpretation and analysis
+
+
+
+```{r, echo=FALSE}
+library(htmltools)
+htmltools::includeHTML("bac_button.html")
+
+```

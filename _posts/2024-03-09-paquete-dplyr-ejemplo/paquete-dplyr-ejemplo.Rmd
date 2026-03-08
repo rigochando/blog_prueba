@@ -1,0 +1,130 @@
+---
+title: "Uso de funciones del paquete Dplyr: ejemplo con datos de núcleos"
+description: |
+  Ejemplo de los principales verbos o funciones usando datos de porosidad y permeabilidad
+author:
+  - name: Rigoberto Chandomi
+    url: https://www.linkedin.com/in/rigobertochandomi/
+date: 2024-03-09
+preview: dplyr2.png
+output:
+  distill::distill_article:
+    self_contained: false
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+library(dplyr)
+```
+
+El paquete dplyr es uno de los paquetes más utilizados en R para la manipulación de datos. Proporciona un conjunto de funciones (a menudo referidas como "verbos") que facilitan las tareas comunes de manipulación de datos, tales como la selección de columnas, filtrado de filas, reordenamiento, y agregación. 
+
+Antes de ejecutar los ejemplos vamos a cargar los datos desde un archivo CSV, estos datos corresponden a datos de núcleos de porosidad y permeabilidad, asi como su respectivo valor de radio garganta de poro y clasificación de tipo de roca. 
+
+
+```{r, echo=TRUE}
+dataN <- read.csv("DataTR.csv")
+```
+
+A continuación tienes una lista de los verbos más importantes de dplyr con sus descripciones y ejemplos:
+
+
+## 1. filter()
+
+Descripción: Se utiliza para seleccionar filas de un dataframe que cumplen con ciertas condiciones.
+Ejemplo: Para filtrar filas donde la columna WELL es igual a WELL_2, utilizarías:
+
+
+```{r, echo=TRUE}
+#Filter
+dataN_filtrada <- dataN %>% 
+                  filter(WELL == "WELL_2")
+
+head(dataN_filtrada)
+
+```
+
+
+
+## 2. select()
+
+Descripción: Permite seleccionar y conservar solo un subconjunto específico de columnas de un dataframe.
+Ejemplo: Si deseas seleccionar solo las columnas WELL, MD y POROSITY de un dataframe dataN, harías:
+
+```{r, echo=TRUE}
+dataN_seleccionada <- dataN %>% 
+  select(WELL, MD, POROSITY)
+
+head(dataN_seleccionada)
+
+```
+
+## 3. arrange()
+
+Descripción: Ordena las filas de un dataframe por una o más columnas.
+Ejemplo: Para ordenar el dataframe dataN por la columna MD en orden ascendente, usarías:
+
+```{r, echo=TRUE}
+dataN_ordenada <- dataN %>% 
+  arrange(MD)
+
+head(dataN_ordenada)
+```
+
+## 4. mutate()
+
+Descripción: Añade nuevas columnas al dataframe o modifica las existentes.
+Ejemplo: Si quieres crear una nueva columna RQI que contenga el calculo de Indice de Calidad de Roca:
+
+```{r, echo=TRUE}
+dataN_mutados <- dataN %>% 
+  mutate(RQI = 0.0314 * sqrt(PERMEABILITY / POROSITY))
+
+head(dataN_mutados)
+
+```
+
+
+## 5. summarise() (o summarize() en inglés americano)
+
+Descripción: Crea un resumen de estadísticas agregadas de un dataframe.
+Ejemplo: Para calcular la media de la columna POROSITY de un conjunto de datos, utilizarías:
+
+```{r, echo=TRUE}
+dataN_media <- dataN %>% 
+  summarize(media_porosidad = mean(POROSITY))
+
+print(dataN_media)
+
+```
+
+## 6. group_by()
+
+Descripción: Se utiliza en conjunto con summarise() para calcular resúmenes agrupados según una o más variables.
+Ejemplo: Para calcular la permeabilidad media por pozo del dataframe dataN, harías:
+
+
+```{r, echo=TRUE}
+dataN_Pozo_Media <- dataN %>% 
+  group_by(WELL) %>% 
+  summarize(media_perm = mean(PERMEABILITY))
+
+print(dataN_Pozo_Media)
+
+
+```
+
+
+Este código primero agrupa datos por Pozo (WELL) y luego calcula la media_perm dentro de cada grupo de pozo, resultando en permeabilidad (PERMEABILITY) media por pozo
+
+Cada uno de estos "verbos" puede ser utilizado individualmente o encadenado junto a otros mediante el operador %>% para realizar operaciones de manipulación de datos más complejas y compuestas en R.
+
+
+```{r, echo=FALSE}
+library(htmltools)
+htmltools::includeHTML("bac_button.html")
+
+```
+
+

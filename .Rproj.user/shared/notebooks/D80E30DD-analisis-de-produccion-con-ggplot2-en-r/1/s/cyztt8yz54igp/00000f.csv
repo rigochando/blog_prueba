@@ -1,0 +1,8 @@
+"0","ggplot(df, aes(x = Date, y = Rate, color = Fluid)) +"
+"0","  geom_line(size = 1) +"
+"0","  facet_wrap(~ Well, scales = ""free_y"") +"
+"0","  labs(title = ""Producción de Pozos Individuales"","
+"0","       subtitle = ""Análisis por pozo"","
+"0","       x = ""Fecha"", y = ""Tasa de Producción"") +"
+"0","  theme_light()"
+"0",""

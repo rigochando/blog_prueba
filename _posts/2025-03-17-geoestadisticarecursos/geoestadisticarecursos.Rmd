@@ -1,0 +1,128 @@
+---
+title: "Recursos para Aprender Geoestadística"
+description: |
+  Librerías, Software y Libros.
+author:
+  - name: Rigoberto Chandomi
+    url: https://www.linkedin.com/in/rigobertochandomi/
+date: 2025-03-17
+output:
+  distill::distill_article:
+    self_contained: false
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+
+# 📌 Recursos para Aprender Geoestadística 📊🌍  
+
+📢 **La geoestadística es una herramienta fundamental en exploración de recursos naturales, modelado de reservorios y análisis espacial.**  
+
+📌 **En esta publicación, exploraremos tres recursos clave para aprender y aplicar geoestadística:**  
+
+✅ **Un libro recomendado sobre geoestadística aplicada.**  
+✅ **Un software open-source para modelado geoestadístico.**  
+✅ **Una librería de Python para análisis geoestadístico avanzado.**  
+
+Estos recursos son útiles para **ingenieros petroleros, geocientíficos y analistas de datos espaciales**.
+
+---
+
+# 🟢 1. Libro: *Applied Geostatistics with SGeMS*  
+
+📖 **Autores:** Nicolas Remy, Alexandre Boucher, Jianbing Wu  
+🔗 **Disponible en:** [Cambridge University Press](https://www.cambridge.org/core/books/applied-geostatistics-with-sgems/35D45D41BF8FD9BB43E8DCD462E30975)  
+
+📌 **Este libro es una referencia esencial para aprender los fundamentos de la geoestadística aplicada.**  
+
+✅ **Explica teoría y aplicaciones prácticas en modelado geoestadístico.**  
+✅ **Utiliza SGeMS (Stand-alone Geostatistical Modeling Software) para ejemplos computacionales.**  
+✅ **Incluye algoritmos de Kriging, simulación estocástica y análisis variográfico.**  
+
+Es un **recurso recomendado tanto para principiantes como para usuarios avanzados** que desean entender la implementación práctica de la geoestadística.
+
+![](LibroGEo.jpg)
+
+---
+
+# 🟢 2. Software: *SGeMS – Stand-alone Geostatistical Modeling Software*  
+
+🔗 **Descarga:** [SGeMS en SourceForge](https://sourceforge.net/projects/sgems/)  
+
+📌 **SGeMS es un software de código abierto diseñado para el modelado geoestadístico de datos espaciales.**  
+
+✅ **Herramientas de análisis variográfico y simulación geoestadística.**  
+✅ **Implementa métodos avanzados como Kriging y Simulación Secuencial Gaussiana.**  
+✅ **Compatible con formatos de datos espaciales y geológicos.**  
+
+```{r, include=TRUE, echo=TRUE, eval=TRUE}
+# Comando para instalar SGeMS en Linux
+system("sudo apt install sgems", intern = TRUE)
+```
+
+📌 **Este software es utilizado en minería, modelado de reservorios y ciencias ambientales.**  
+
+![](geo2.png){width=100%}
+
+---
+
+# 🟢 3. Librería de Python: *GeostatsPy*  
+
+🔗 **Repositorio en GitHub:** [GeostatsPy](https://github.com/GeostatsGuy/GeostatsPy)  
+
+📌 **GeostatsPy es una librería de Python desarrollada para realizar análisis geoestadísticos de forma sencilla y eficiente.**  
+
+✅ **Incluye herramientas para análisis variográfico, interpolación y simulación geoestadística.**  
+✅ **Compatible con `matplotlib`, `numpy` y `scipy` para visualización y análisis.**  
+✅ **Ideal para geocientíficos que trabajan con datos espaciales en Python.**  
+
+### **Ejemplo: Visualización de Datos con GeostatsPy**  
+
+```{python, include=TRUE, echo=TRUE, eval=TRUE}
+import geostatspy.GSLIB as GSLIB          # GSLIB utilies, visualization and wrapper
+import geostatspy.geostats as geostats    # GSLIB methods convert to Python        
+import numpy as np                        # ndarrys for gridded data
+import pandas as pd                       # DataFrames for tabular data
+import os                                 # set working directory, run executables
+import matplotlib.pyplot as plt           # for plotting
+from scipy import stats                   # summary statistics
+
+df = pd.read_csv('sample_data_biased.csv')     # load our data table (wrong name!)
+df.head(n=13)    
+df.describe()
+
+xmin = 0.0; xmax = 1000.0               # range of x values
+ymin = 0.0; ymax = 1000.0               # range of y values
+pormin = 0.05; pormax = 0.25;           # range of porosity values
+cmap = plt.cm.inferno                   # color map
+
+GSLIB.locmap
+
+GSLIB.locmap(df,'X','Y','Porosity',xmin,xmax,ymin,ymax,pormin,pormax,'Well Data - Porosity','X(m)','Y(m)','Porosity (fraction)',cmap,'locmap_Porosity')
+
+```
+
+📌 **Este código carga datos de un archivo CSV, muestra estadísticas básicas y visualiza la distribución espacial de la porosidad usando `GeostatsPy`.**  
+
+
+---
+
+# 📌 **Conclusión**  
+
+📌 **Si buscas aprender los fundamentos, el libro *Applied Geostatistics with SGeMS* es un excelente punto de partida.**  
+📌 **Si necesitas una herramienta de modelado profesional, SGeMS ofrece un entorno completo para análisis geoestadístico.**  
+📌 **Si trabajas con Python, GeostatsPy es una librería poderosa para análisis y simulación geoestadística.**  
+
+Estos recursos te permitirán **dominar la geoestadística aplicada a datos espaciales**, ya sea en ingeniería petrolera, minería o ciencias ambientales.
+
+
+```{r, echo=FALSE}
+library(htmltools)
+htmltools::includeHTML("bac_button.html")
+
+```
+
+

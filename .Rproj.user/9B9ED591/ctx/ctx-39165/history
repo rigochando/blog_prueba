@@ -1,0 +1,512 @@
+Acum = ((vol * poro * (Cf + Cr)) / (alpha * Bo * dt))
+time = dt
+Pt = np.full(nx, Po)  # Presión al tiempo n
+Ptdt = np.zeros(nx)  # Presión al tiempo n + 1
+# Results dataframes initialization
+# For simplicity in Python, we'll use pandas DataFrame
+results_cells = pd.DataFrame(data={'Time': [0], **{i+1: Pt[i] for i in range(nx)}})
+cells_x = np.linspace(dx/2, (dx*nx)-(dx/2), num=nx)
+results_pwf = pd.DataFrame(columns=['Time', 'Pwf'])
+def thomas(a,b,c,d,n):
+cp = [0] * n
+dp = [0] * n
+cp[0] = c[0]/b[0]
+dp[0] = d[0]/b[0]
+#Forward elimination
+for j in range(1,n):
+m = b[j]-cp[j-1]*a[j]
+cp[j] = c[j]/m
+dp[j] = (d[j]-dp[j-1]*a[j])/m
+x = [0] * n
+x[n-1] = dp[n-1]
+for j in reversed(range(0,n-1)):
+x[j] = dp[j]-cp[j]*x[j+1]
+return(x)
+# Variables para el control del ciclo
+current_time = 0
+steps = 0
+# Preparar vectores para el sistema tridiagonal
+a = np.zeros(nx)
+b = np.zeros(nx)
+c = np.zeros(nx)
+d = np.zeros(nx)
+while current_time < TT:
+# Actualizar vectores para el sistema tridiagonal basado en condiciones de simulación
+for i in range(nx):
+a[i] = TW
+b[i] = -(Acum + TE + TW)
+c[i] = TE
+d[i] = -Acum * Pt[i]
+# Condiciones de frontera
+b[0] = -(Acum + TE)
+b[nx-1] = -(Acum + TW)
+d[cellP-1] = d[cellP-1] - qo
+# Resolver el sistema para encontrar presiones en el siguiente paso de tiempo
+x = thomas(a, b, c, d,nx)
+# Actualizar presiones y tiempo
+#Pt = Ptdt
+for j in range(nx):
+Ptdt[j] = x[j]
+Pt[j] = Ptdt[j]
+current_time += dt
+steps += 1
+# Almacenar resultados
+results_cells = results_cells.append(pd.Series([current_time] + list(Ptdt), index=results_cells.columns), ignore_index=True)
+plt.figure(figsize=(10, 6));
+# Iterar sobre cada fila de la tabla para graficar
+for index, row in results_cells.iterrows():
+plt.plot(row[1:], label=f"Time: {row['Time']}");
+# Configuración del gráfico
+plt.xlabel('Columnas');
+plt.ylabel('Valor');
+plt.title('Gráfico de cada fila de la tabla');
+plt.legend(bbox_to_anchor=(1.12, 1),loc='upper right',prop={'size': 5.8});
+plt.grid(True);
+# Mostrar el gráfico
+plt.show();
+"Simulación completada con {} pasos.".format(steps)
+print(results_cells)
+# Variables para el control del ciclo
+current_time = 0
+steps = 0
+# Preparar vectores para el sistema tridiagonal
+a = np.zeros(nx)
+b = np.zeros(nx)
+c = np.zeros(nx)
+d = np.zeros(nx)
+while current_time < TT:
+# Actualizar vectores para el sistema tridiagonal basado en condiciones de simulación
+for i in range(nx):
+a[i] = TW
+b[i] = -(Acum + TE + TW)
+c[i] = TE
+d[i] = -Acum * Pt[i]
+# Condiciones de frontera
+b[0] = -(Acum + TE)
+b[nx-1] = -(Acum + TW)
+d[cellP-1] = d[cellP-1] - qo
+# Resolver el sistema para encontrar presiones en el siguiente paso de tiempo
+x = thomas(a, b, c, d,nx)
+# Actualizar presiones y tiempo
+#Pt = Ptdt
+for j in range(nx):
+Ptdt[j] = x[j]
+Pt[j] = Ptdt[j]
+current_time += dt
+steps += 1
+# Almacenar resultados
+results_cells = results_cells.append(pd.Series([current_time] + list(Ptdt), index=results_cells.columns), ignore_index=True)
+"Simulación completada con {} pasos.".format(steps)
+print(results_cells)
+# Cálculos adicionales
+Ax = dy * dz  # Faces area
+vol = dx * dy * dz  # Cells volume
+TE = ((beta * Ax * k) / (vis * Bo * dx))  # East transmisibility
+TW = ((beta * Ax * k) / (vis * Bo * dx))  # West transmisibility
+Acum = ((vol * poro * (Cf + Cr)) / (alpha * Bo * dt))
+time = dt
+Pt = np.full(nx, Po)  # Presión al tiempo n
+Ptdt = np.zeros(nx)  # Presión al tiempo n + 1
+# Results dataframes initialization
+# For simplicity in Python, we'll use pandas DataFrame
+results_cells = pd.DataFrame(data={'Time': [0], **{i+1: Pt[i] for i in range(nx)}})
+cells_x = np.linspace(dx/2, (dx*nx)-(dx/2), num=nx)
+results_pwf = pd.DataFrame(columns=['Time', 'Pwf'])
+# Variables para el control del ciclo
+current_time = 0
+steps = 0
+# Preparar vectores para el sistema tridiagonal
+a = np.zeros(nx)
+b = np.zeros(nx)
+c = np.zeros(nx)
+d = np.zeros(nx)
+while current_time < TT:
+# Actualizar vectores para el sistema tridiagonal basado en condiciones de simulación
+for i in range(nx):
+a[i] = TW
+b[i] = -(Acum + TE + TW)
+c[i] = TE
+d[i] = -Acum * Pt[i]
+# Condiciones de frontera
+b[0] = -(Acum + TE)
+b[nx-1] = -(Acum + TW)
+d[cellP-1] = d[cellP-1] - qo
+# Resolver el sistema para encontrar presiones en el siguiente paso de tiempo
+x = thomas(a, b, c, d,nx)
+# Actualizar presiones y tiempo
+#Pt = Ptdt
+for j in range(nx):
+Ptdt[j] = x[j]
+Pt[j] = Ptdt[j]
+current_time += dt
+steps += 1
+# Almacenar resultados
+results_cells = results_cells.append(pd.Series([current_time] + list(Ptdt), index=results_cells.columns), ignore_index=True)
+"Simulación completada con {} pasos.".format(steps)
+print(results_cells)
+library(matlab)
+install.packages("matlab")
+library(matlab)
+n = 14
+for(i in 1:n){
+if(i <= (n/2)){ z <- i }
+if((n/2) <= i){ z <- n/2 }
+suma2 <- 0
+aux2 <- matlab::fix((i+1)/2)
+for(k in aux2:z){
+aux <- (k)^(n/2)
+fact<- factorial(2*k)
+aux <- aux*fact
+fact<- factorial(n/2-k)
+aux <- aux/fact
+fact<- factorial(k)
+aux <- aux/fact
+fact<- factorial(k-1)
+aux <- aux/fact
+fact<- factorial(i-k)
+aux <- aux/fact
+fact<- factorial(2*k-i)
+aux <- aux/fact
+suma2 <- suma2 + aux
+}
+Vi <- suma2*(-1)^((n/2)+i)
+}
+Vi
+n = 14
+for(i in 1:n){
+if(i <= (n/2)){ z <- i }
+if((n/2) <= i){ z <- n/2 }
+suma2 <- 0
+aux2 <- matlab::fix((i+1)/2)
+for(k in aux2:z){
+aux <- (k)^(n/2)
+fact<- factorial(2*k)
+aux <- aux*fact
+fact<- factorial(n/2-k)
+aux <- aux/fact
+fact<- factorial(k)
+aux <- aux/fact
+fact<- factorial(k-1)
+aux <- aux/fact
+fact<- factorial(i-k)
+aux <- aux/fact
+fact<- factorial(2*k-i)
+aux <- aux/fact
+suma2 <- suma2 + aux
+}
+Vi[i] <- suma2*(-1)^((n/2)+i)
+}
+print(Vi)
+write.csv(Vi, "C:\Users\rigoc\OneDrive\geo 3\Documentos\Chato Solutions\Publicaciones_RIGOPETRODATA\Codigos R pruebas")
+write.csv(Vi, "C:/Users/rigoc/OneDrive/geo 3/Documentos/Chato Solutions/Publicaciones_RIGOPETRODATA/Codigos R pruebas/Vi.csv")
+library(distill)
+create_post("grafico-histograma-python")
+reticulate::repl_python()
+quit
+knitr::opts_chunk$set(echo = FALSE)
+reticulate::repl_python()
+import pandas as pd
+data = pd.read_csv('RT_md.csv')
+head(data)
+import pandas as pd
+data = pd.read_csv('RT_md.csv')
+print(data.head())
+import matplotlib.pyplot as plt
+# Generar el histograma
+plt.figure(figsize=(10, 6))
+plt.hist(data['PERMEABILITY'], bins=50, color='skyblue', edgecolor='black', log=True)
+# Configuración del gráfico
+plt.title('Distribución de la Permeabilidad')
+plt.xlabel('Permeabilidad (mD)')
+plt.ylabel('Frecuencia')
+plt.xscale('log')  # Configurar el eje x en escala logarítmica
+plt.grid(True, which="both", ls="--", color='0.9')
+plt.show()
+import matplotlib.pyplot as plt
+# Generar el histograma
+plt.figure(figsize=(10, 6))
+plt.hist(data['PERMEABILITY'], bins=50, color='skyblue', edgecolor='black')
+# Configuración del gráfico
+plt.title('Distribución de la Permeabilidad')
+plt.xlabel('Permeabilidad (mD)')
+plt.ylabel('Frecuencia')
+plt.xscale('log')  # Configurar el eje x en escala logarítmica
+plt.grid(True, which="both", ls="--", color='0.9')
+plt.show()
+import matplotlib.pyplot as plt
+# Generar el histograma
+plt.figure(figsize=(10, 6))
+plt.hist(data['POROSITY'], bins=50, color='skyblue', edgecolor='black', log=True)
+# Configuración del gráfico
+plt.title('Distribución de la Permeabilidad')
+plt.xlabel('Permeabilidad (mD)')
+plt.ylabel('Frecuencia')
+plt.xscale('log')  # Configurar el eje x en escala logarítmica
+plt.grid(True, which="both", ls="--", color='0.9')
+plt.show()
+import matplotlib.pyplot as plt
+# Generar el histograma
+plt.figure(figsize=(10, 6))
+plt.hist(data['PERMEABILITY'], bins=10, color='skyblue', edgecolor='black', log=True)
+# Configuración del gráfico
+plt.title('Distribución de la Permeabilidad')
+plt.xlabel('Permeabilidad (mD)')
+plt.ylabel('Frecuencia')
+plt.xscale('log')  # Configurar el eje x en escala logarítmica
+plt.grid(True, which="both", ls="--", color='0.9')
+plt.show()
+import matplotlib.pyplot as plt
+# Generar el histograma
+plt.figure(figsize=(10, 6))
+plt.hist(data['PERMEABILITY'], bins=50, color='skyblue', edgecolor='black', log=True)
+# Configuración del gráfico
+plt.title('Distribución de la Permeabilidad')
+plt.xlabel('Permeabilidad (mD)')
+plt.ylabel('Frecuencia')
+#plt.xscale('log')  # Configurar el eje x en escala logarítmica
+plt.grid(True, which="both", ls="--", color='0.9')
+plt.show()
+import matplotlib.pyplot as plt
+# Generar el histograma
+plt.figure(figsize=(10, 6))
+plt.hist(data['PERMEABILITY'], bins=50, color='skyblue', edgecolor='black', log=True)
+# Configuración del gráfico
+plt.title('Distribución de la Permeabilidad')
+plt.xlabel('Permeabilidad (mD)')
+plt.ylabel('Frecuencia')
+plt.xscale('log')  # Configurar el eje x en escala logarítmica
+plt.grid(True, which="both", ls="--", color='0.9')
+plt.show()
+import matplotlib.pyplot as plt
+# Generar el histograma
+plt.figure(figsize=(10, 6))
+plt.hist(data['PERMEABILITY'], bins=100, color='skyblue', edgecolor='black', log=True)
+# Configuración del gráfico
+plt.title('Distribución de la Permeabilidad')
+plt.xlabel('Permeabilidad (mD)')
+plt.ylabel('Frecuencia')
+plt.xscale('log')  # Configurar el eje x en escala logarítmica
+plt.grid(True, which="both", ls="--", color='0.9')
+plt.show()
+import matplotlib.pyplot as plt
+# Generar el histograma
+plt.figure(figsize=(10, 6))
+plt.hist(data['PERMEABILITY'], bins=100, color='skyblue', edgecolor='black')
+# Configuración del gráfico
+plt.title('Distribución de la Permeabilidad')
+plt.xlabel('Permeabilidad (mD)')
+plt.ylabel('Frecuencia')
+plt.xscale('log')  # Configurar el eje x en escala logarítmica
+plt.grid(True, which="both", ls="--", color='0.9')
+plt.show()
+import matplotlib.pyplot as plt
+# Generar el histograma
+plt.figure(figsize=(10, 6))
+plt.hist(data['PERMEABILITY'], bins=20, color='skyblue', edgecolor='black')
+# Configuración del gráfico
+plt.title('Distribución de la Permeabilidad')
+plt.xlabel('Permeabilidad (mD)')
+plt.ylabel('Frecuencia')
+plt.xscale('log')  # Configurar el eje x en escala logarítmica
+plt.grid(True, which="both", ls="--", color='0.9')
+plt.show()
+import matplotlib.pyplot as plt
+# Generar el histograma
+plt.figure(figsize=(10, 6))
+plt.hist(data['POROSITY'], bins=20, color='skyblue', edgecolor='black')
+# Configuración del gráfico
+plt.title('Distribución de la Permeabilidad')
+plt.xlabel('Porosidad (fracción)')
+plt.ylabel('Frecuencia')
+plt.grid(True, which="both", ls="--", color='0.9')
+plt.show()
+plt.figure(figsize=(12, 8))
+colors = ['blue', 'green', 'red', 'purple', 'orange', 'brown']  # Asumiendo un máximo de 6 pozos para simplificar
+for i, well in enumerate(wells):
+subset = data[data['WELL'] == well]
+plt.hist(subset['POROSITY'], bins=50, color=colors[i], alpha=0.5, edgecolor='black', label=f'Pozo {well}')
+plt.title('Distribución de la Permeabilidad por Pozo')
+plt.xlabel('Porosidad (fracción)')
+plt.ylabel('Frecuencia')
+plt.legend()
+plt.grid(True, which="both", ls="--", color='0.9')
+plt.show()
+wells = data['WELL'].unique()
+plt.figure(figsize=(12, 8))
+colors = ['blue', 'green', 'red', 'purple', 'orange', 'brown']  # Asumiendo un máximo de 6 pozos para simplificar
+for i, well in enumerate(wells):
+subset = data[data['WELL'] == well]
+plt.hist(subset['POROSITY'], bins=50, color=colors[i], alpha=0.5, edgecolor='black', label=f'Pozo {well}')
+plt.title('Distribución de la Permeabilidad por Pozo')
+plt.xlabel('Porosidad (fracción)')
+plt.ylabel('Frecuencia')
+plt.legend()
+plt.grid(True, which="both", ls="--", color='0.9')
+plt.show()
+# pivot and plot
+data.pivot(columns="WELLS", values="POROSITY").plot.hist(bins=100)
+plt.show()
+# pivot and plot
+plt.figure(figsize=(12, 8))
+data.pivot(columns="WELLS", values="POROSITY").plot.hist(bins=100)
+plt.show()
+# pivot and plot
+plt.figure(figsize=(12, 8))
+data.pivot(columns="WELL", values="POROSITY").plot.hist(bins=100)
+plt.show()
+import seaborn as sns
+fig, ax = plt.subplots(figsize=(10, 10))
+sns.histplot(data=data, x='POROSITY', hue='WELL', stat='count', edgecolor=None)
+ax.set_title('Porosidad')
+import seaborn as sns
+fig, ax = plt.subplots(figsize=(10, 10))
+sns.histplot(data=data, x='POROSITY', hue='WELL', stat='count', edgecolor=None)
+ax.set_title('Porosidad')
+import seaborn as sns
+fig, ax = plt.subplots(figsize=(10, 10))
+sns.histplot(data=data, x='POROSITY', hue='WELL', stat='count', edgecolor=None)
+ax.set_title('Porosidad')
+# pivot and plot
+plt.figure(figsize=(12, 8))
+data.pivot(columns="WELL", values="POROSITY").plot.hist(bins=100, alpha=0.5)
+plt.show()
+exit()
+create_post(simulacion-yacimientos-1d-python-ejemplo2)
+create_post("simulacion-yacimientos-1d-python-ejemplo2")
+reticulate::repl_python()
+import pyvista as pv
+import numpy as np
+mesh = pv.CylinderStructured(radius=np.linspace(1, 2, 5))
+mesh.plot(show_edges=True)
+np.linspace(1, 2, 5)
+import pyvista as pv
+import numpy as np
+mesh = pv.CylinderStructured(radius=[0.5,2,5,9,34])
+mesh.plot(show_edges=True)
+import pyvista as pv
+import numpy as np
+mesh = pv.CylinderStructured(radius=[0.5,2,5,9,34], height = 100)
+mesh.plot(show_edges=True)
+import pyvista as pv
+import numpy as np
+mesh = pv.CylinderStructured(radius=[0.5,2,5,9,34], height = 100, theta_resolution = 1, z_resolution = 1)
+mesh.plot(show_edges=True)
+import pyvista as pv
+import numpy as np
+mesh = pv.CylinderStructured(radius=[0.5,2,5,9,34], height = 100, theta_resolution = 10, z_resolution = 1)
+mesh.plot(show_edges=True)
+import pyvista as pv
+import numpy as np
+mesh = pv.CylinderStructured(radius=[0.5,2,5,9,34], height = 100, theta_resolution = 10, z_resolution = 2)
+mesh.plot(show_edges=True)
+import pyvista as pv
+import numpy as np
+mesh = pv.CylinderStructured(radius=[0.5,2,5,9,34], height = 100, theta_resolution = 100, z_resolution = 2)
+mesh.plot(show_edges=True)
+import pyvista as pv
+import numpy as np
+mesh = pv.CylinderStructured(radius=[0.5,2,5,9,34], height = 100, theta_resolution = 100, z_resolution = 100)
+mesh.plot(show_edges=True)
+library(distill)
+create_post("pozo_3D")
+create_post("KrPc_excel")
+create_post("nivel_de_fluido_en_pozo_Excel")
+setwd("~/Chato Solutions/Publicaciones_RIGOPETRODATA/Carruseles/R Hist")
+core_data <- read.csv("RT_md.csv")
+#R Base
+hist(core_data$POROSITY, col = "blue", freq = FALSE,
+xlab = "Porosity", ylab = "Probability densities",
+main = "Histogram", breaks = 30, font.lab = 8, font.main = 8,
+border = "orange")
+abline(v = mean(core_data$POROSITY, na.rm = TRUE),
+col = "red", lwd = 3)
+#GGPLOT
+library(ggplot2)
+ggplot(data = core_data, aes(x = POROSITY, fill = RT)) +
+geom_histogram(bins = 30) +
+geom_vline(aes(xintercept= mean(POROSITY, na.rm = TRUE)),
+color="black", linetype="dashed", size=2) +
+facet_grid(.~ WELL) +
+xlab("Porosity") +
+ylab("Frequency")
+#PLOTLY
+library(plotly)
+# Calcular la media de POROSITY para usarla como línea de referencia
+mean_porosity <- mean(core_data$POROSITY, na.rm = TRUE)
+# Crear el gráfico con plotly
+plot <- plot_ly(data = core_data, x = ~POROSITY, type = "histogram", nbinsx = 30, color = ~RT) %>%
+add_lines(x = mean_porosity, y = ~c(0, max(hist(core_data$POROSITY, breaks = 30, plot = FALSE)$counts)),
+line = list(color = "black", dash = "dash", width = 2),
+name = "Mean") %>%
+layout(
+xaxis = list(title = "Porosity"),
+yaxis = list(title = "Frequency"),
+barmode = "overlay"
+)
+# Mostrar el gráfico
+plot
+library(ggplot2)
+ggplot(data = core_data, aes(x = POROSITY, fill = RT)) +
+geom_histogram(bins = 30) +
+geom_vline(aes(xintercept= mean(POROSITY, na.rm = TRUE)),
+color="black", linetype="dashed", size=2) +
+facet_grid(.~ WELL) +
+xlab("Porosity") +
+ylab("Frequency")
+hist(core_data$POROSITY, col = "blue", freq = FALSE,
+xlab = "Porosity", ylab = "Probability densities",
+main = "Histogram", breaks = 30, font.lab = 8, font.main = 8,
+border = "orange")
+abline(v = mean(core_data$POROSITY, na.rm = TRUE),
+col = "red", lwd = 3)
+plot <- plot_ly(data = core_data, x = ~POROSITY, type = "histogram", nbinsx = 30, color = ~RT) %>%
+layout(
+xaxis = list(title = "Porosity"),
+yaxis = list(title = "Frequency"),
+barmode = "overlay",
+shapes = list(vline(mean_porosity))
+)
+#PLOTLY
+library(plotly)
+mean_porosity <- mean(core_data$POROSITY, na.rm = TRUE)
+plot <- plot_ly(data = core_data, x = ~POROSITY, type = "histogram", nbinsx = 30, color = ~RT) %>%
+layout(
+xaxis = list(title = "Porosity"),
+yaxis = list(title = "Frequency"),
+barmode = "overlay",
+shapes = list(vline(mean_porosity))
+)
+plot <- plot_ly(data = core_data, x = ~POROSITY, type = "histogram", nbinsx = 30, color = ~RT) %>%
+layout(
+xaxis = list(title = "Porosity"),
+yaxis = list(title = "Frequency"),
+barmode = "overlay",
+shapes = list(
+list(
+type = "line",
+x0 = mean_porosity,
+x1 = mean_porosity,
+y0 = 0, y1 = 1,  # Proporción de la altura (0 a 1 en términos relativos al gráfico)
+xref = "x",
+yref = "paper",
+line = list(color = "black", dash = "dash", width = 2)
+)
+)
+)
+plot
+View(core_data)
+View(core_data)
+head(core_data)
+library(distill)
+create_post("ggstatsplot")
+install.packages("ggstatsplot")
+library(ggstatsplot)
+remove.packages("dplyr")
+install.packages("dplyr")
+remove.packages("rlang")
+install.packages("rlang")
+remove.packages("glue")
+install.packages("glue")
+install.packages(c("antiword", "anytime", "arrow", "askpass", "av", "bbmle", "bdsmatrix", "BH", "bit", "bit64", "bitops", "bookdown", "brio", "bslib", "cachem", "caret", "classInt", "cli", "clock", "coda", "colorspace", "commonmark", "cpp11", "crayon", "crosstalk", "curl", "data.table", "datamods", "desc", "DescTools", "digest", "distill", "downlit", "DT", "e1071", "esquisse", "evaluate", "Exact", "expm", "fansi", "farver", "fastmap", "fontawesome", "fresh", "fs", "future", "future.apply", "gld", "globals", "gower", "gtable", "hardhat", "haven", "highr", "htmltools", "htmlwidgets", "httpuv", "ipred", "jsonlite", "knitr", "later", "lava", "lifecycle", "listenv", "lmom", "lpSolve", "lubridate", "markdown", "munsell", "mvtnorm", "ndjson", "openssl", "openxlsx", "parallelly", "pdftools", "phosphoricons", "pillar", "pkgbuild", "plyr", "prettyunits", "pROC", "processx", "prodlim", "progress", "progressr", "promises", "ps", "purrr", "qpdf", "R.oo", "R.utils", "R6", "Rcpp", "RcppTOML", "RCurl", "reactR", "readODS", "readr", "readtext", "readxl", "recipes", "renv", "reticulate", "rio", "rjson", "rmarkdown", "rootSolve", "rprojroot", "rstudioapi", "sass", "shape", "shiny", "shinyalert", "shinybusy", "shinydashboardPlus", "shinyMatrix", "shinyWidgets", "stringi", "stringr", "sys", "systemfonts", "testthat", "textshaping", "tidyr", "timechange", "timeDate", "tinytex", "tzdb", "units", "utf8", "uuid", "vroom", "writexl", "xfun", "xml2", "yaml", "zip"))
+library(distill)
+create_post("python_visualizacion")

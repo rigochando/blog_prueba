@@ -1,0 +1,184 @@
+---
+title: "Creación de grafico de dispersión (scatter plot) en Python"
+description: |
+  Ejemplo de grafico de dispersión usando datos porosidad y permeabilidad de núcleos de un yacimiento petrolero 
+author:
+  - name: Rigoberto Chandomi
+    url: https://www.linkedin.com/in/rigobertochandomi/
+date: 2024-02-23
+output:
+  distill::distill_article:
+    self_contained: false
+categories:
+  - Python
+---
+
+
+```{r setup, include=FALSE}
+
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+En el mundo de la ciencia de datos, la visualización es una herramienta clave para entender las relaciones y tendencias en nuestros datos. Una de las formas más directas y efectivas de visualizar la relación entre dos variables es a través de un scatter plot o gráfico de dispersión. En esta ocasión te mostraré cómo generar un scatter plot utilizando la librería Matplotlib en Python, empleando un conjunto de datos de ejemplo que incluye mediciones como la porosidad y la permeabilidad de núcleos extraídos de pozos petroleros
+
+# Preparación del Entorno
+
+Antes de comenzar, asegúrate de tener instalada la librería Matplotlib. Si no la tienes, puedes instalarla fácilmente utilizando pip, el sistema de gestión de paquetes de Python:
+
+
+
+```{python, echo=TRUE, eval = FALSE}
+
+pip install matplotlib
+
+```
+
+También usaremos Pandas para manejar nuestro conjunto de datos, así que asegúrate de tenerlo disponible:
+
+```{python, echo=TRUE, eval = FALSE}
+
+pip install pandas
+
+```
+
+# Cargando los Datos
+
+El primer paso es cargar nuestros datos. Para este ejemplo, utilizaremos un archivo CSV llamado Core_data.csv, que contiene mediciones de la profundidad medida (MD), porosidad (POROSITY) y permeabilidad (PERMEABILITY) para diferentes pozos. Aquí tienes un vistazo al contenido del archivo:
+
+
+```{python, echo=TRUE}
+import pandas as pd
+
+data = pd.read_csv('Core_data.csv')
+print(data.head())
+
+```
+
+Este fragmento de código carga el archivo CSV en un DataFrame de Pandas y muestra las primeras filas, dándonos una idea de la estructura de los datos.
+
+
+# Creando el Scatter Plot
+
+Ahora que tenemos los datos cargados, es tiempo de crear nuestro scatter plot. Vamos a trazar la porosidad contra la permeabilidad para ver si existe alguna relación visual entre estas dos variables:
+
+```{python, echo=TRUE}
+
+import matplotlib.pyplot as plt
+
+plt.scatter(data['POROSITY'], data['PERMEABILITY']);
+plt.xlabel('Porosidad (%)');
+plt.ylabel('Permeabilidad (mD)');
+plt.title('Relación entre Porosidad y Permeabilidad en Datos de Núcleos');
+plt.show();
+
+```
+Este código generará un gráfico de dispersión básico, con el título y nombre de los ejes personalidos. Observamos que debido al comportamiento logaritmo de la permeabilidad los datos se ven agrupados en valores bajos de esta propiedad. Para ello cambiaremos la escala del eje y por una escala logarítmica y limitaremos los ejes en un rango mínimo y máximo 
+
+
+```{python, echo=TRUE}
+plt.scatter(data['POROSITY'], data['PERMEABILITY']);
+plt.xlabel('Porosidad (%)');
+plt.ylabel('Permeabilidad (mD)');
+plt.title('Relación entre Porosidad y Permeabilidad en Datos de Núcleos');
+plt.yscale('log');
+plt.ylim(0.0001,100000);
+plt.xlim(0,0.3);
+plt.show();
+
+```
+
+
+
+- <b>Cambiar el Color y el Marcador:</b> Puedes cambiar el color y el estilo del marcador de tus puntos en el gráfico para mejorar la visualización o para diferenciar entre diferentes grupos de datos.
+
+```{python, echo=TRUE}
+
+plt.scatter(data['POROSITY'], data['PERMEABILITY'], c='red', marker='x')
+plt.xlabel('Porosidad (%)');
+plt.ylabel('Permeabilidad (mD)');
+plt.title('Relación entre Porosidad y Permeabilidad en Datos de Núcleos');
+plt.yscale('log');
+plt.ylim(0.0001,100000);
+plt.xlim(0,0.3);
+plt.show();
+
+```
+
+- <b>Color de marcador por variables:</b> podemos colorear los marcadores en función de una variable del conjunto de datos, para visualizar categorías o concentración de datos. En esta coloreamos por WELL para visualizar que datos corresponden a cada pozo. 
+
+```{python, echo=TRUE}
+
+plt.scatter(data['POROSITY'], data['PERMEABILITY'], c=data['WELL'], marker='o')
+plt.xlabel('Porosidad (%)');
+plt.ylabel('Permeabilidad (mD)');
+plt.title('Relación entre Porosidad y Permeabilidad en Datos de Núcleos');
+plt.yscale('log');
+plt.ylim(0.0001,100000);
+plt.xlim(0,0.3);
+plt.show();
+
+
+```
+En la tabla encontraras los diferentes tipos de marcadores que podemos encontrar
+
+
+$$
+\begin{array}{ll}
+\hline \text { Valor de marcador } & \text { Descripción } \\
+\hline \mathrm{s} & \text { Cuadrado } \\
+\circ & \text { Circulo } \\
+\mathrm{A} & \text { Triangulo hacia arriba } \\
+\mathrm{v} & \text { Triangulo hacia abajo } \\
+> & \text { Triangulo derecho } \\
+< & \text { Triangulo izquierdo } \\
+\mathrm{d} & \text { Diamente } \\
+\mathrm{p} & \text { Pentagono } \\
+\mathrm{h} & \text { Hexagono } \\
+8 & \text { Octagono } \\
++ & \text { Más } \\
+\mathrm{x} & \text { Cruz } \\
+\hline
+\end{array}
+$$
+
+- <b>Encender grid de grafico:</b> para conocer mejor las coordenadas de los datos podemos encender las lineas de malla (grid) y configurar el color, tipo de linea y grosor. 
+
+```{python, echo=TRUE}
+
+plt.scatter(data['POROSITY'], data['PERMEABILITY'], c=data['WELL'], marker='o')
+plt.xlabel('Porosidad (%)');
+plt.ylabel('Permeabilidad (mD)');
+plt.title('Relación entre Porosidad y Permeabilidad en Datos de Núcleos');
+plt.yscale('log');
+plt.ylim(0.0001,100000);
+plt.xlim(0,0.3);
+plt.grid(color="r", linestyle="dotted", linewidth=1);
+plt.show();
+
+```
+
+Los códigos de color disponibles se enlistan en la siguiente tabla 
+
+$$
+\begin{array}{|l|l|}
+\hline \text { código } & \text { color } \\
+\hline \text { b } & \text { azul } \\
+\hline \text { g } & \text { verde } \\
+\hline \text { r } & \text { rojo } \\
+\hline \text { c } & \text { cyan } \\
+\hline \text { m } & \text { magenta } \\
+\hline \text { y } & \text { amarillo } \\
+\hline \text { k } & \text { negro } \\
+\hline \text { w } & \text { blanco } \\
+\hline
+\end{array}
+$$
+
+
+```{r, echo=FALSE}
+library(htmltools)
+htmltools::includeHTML("bac_button.html")
+```
+
+
+

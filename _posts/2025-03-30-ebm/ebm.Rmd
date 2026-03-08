@@ -1,0 +1,220 @@
+---
+title: "Ecuación de balance de materia: ejemplo 1, parte 1"
+description: |
+  Ejemplo de cálculo usando la ecuación de balance de materia con un modelo sin capa de gas ni acuífero. Método de Diagnóstico de   Havlena-Odeh y Gráfico de Campbell
+author:
+  - name: Rigoberto Chandomi
+    url: https://www.linkedin.com/in/rigobertochandomi/
+date: 2025-03-30
+output:
+  distill::distill_article:
+    self_contained: false
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+Un yacimiento con una presión inicial de **5200 psi** y temperatura de **123 °F** tiene las siguientes propiedades:
+
+Porosidad = 0.2
+
+$S_{wc} = 0.15$
+
+$c_f = 3.50 \times 10^{-6} \text{ psi}^{-1}$
+
+$c_w = 7.00 \times 10^{-6} \text{ psi}^{-1}$
+
+API = 30°
+
+GOR = 800 scf/stb
+
+$g_g = 0.8$
+
+---
+
+## 📌 Carga de Datos de Producción y Propiedades de Fluidos  
+
+```{python, include=TRUE, echo=TRUE, eval=TRUE}
+import pandas as pd
+
+# Cargar datos del archivo CSV
+file_path = "MB_ex.csv"
+df = pd.read_csv(file_path)
+print(df)   
+```
+
+---
+
+## 📌 Ecuaciones del Balance de Materia  
+
+Las siguientes ecuaciones nos permiten crear los **gráficos de diagnóstico de Campbell y Havlena-Odeh**.
+
+$$
+F = NE_t  
+$$
+
+Donde:
+
+$$
+F = N_p(B_o+(R_p-R_s)B_g)
+$$
+
+Y:
+
+$$
+E_t = B_{oi} \left[ \frac{(B_o - B_{oi}) + (R_{si} - R_s)}{B_{oi}} + m \left( \frac{B_g}{B_{gi}} -1 \right) + (1 + m) \left( \frac{c_w S_{wc} + c_f}{1 - S_{wc}} \Delta p \right) \right]
+$$
+
+Reordenando la ecuación:
+
+$$
+\frac{F}{E_t} = N
+$$
+
+En el caso del **gráfico de Campbell**, el yacimiento es volumétrico, por lo que:
+
+$$ W_e = 0 $$
+
+El término independiente es el **petróleo producido** \( N_p \), mientras que el primer término es el **petróleo original en sitio** \( N \).
+
+---
+
+## 📌 Reorganización de la Ecuación de Havlena-Odeh  
+
+En los **métodos de diagnóstico de Havlena-Odeh**, la ecuación (1) se reorganiza de la siguiente forma:
+
+$$
+F - W_e = N E_t
+$$
+
+Por lo tanto, un **gráfico de** \( (F - W_e) \) **contra** \( E_t \) producirá una **línea recta que pasa por el origen**, cuya **pendiente representa el petróleo original en sitio** \( N \).
+
+
+---
+
+## 📌 Cálculo de \( F \) y \( E_t \) en Python  
+
+```{python, include=TRUE, echo=TRUE, eval=TRUE}
+import numpy as np
+
+# Si el archivo fue cargado correctamente
+# Extraer columnas relevantes
+Np = df["Np"]  # Producción acumulada de petróleo (MMSTB)
+Bo = df["Bo"]  # Factor de volumen de formación del petróleo
+Bg = df["Bg"]  # Factor de volumen de formación del gas
+Rp = df["Rp"]  # Razón gas-petróleo producida
+Rs = df["Rs"]  # Razón gas disuelto
+Pavg = df["Pavg"]  # Razón gas disuelto
+
+#Parámetros iniciales
+Sw = 0.15
+cf = 0.0000035
+cw = 0.000007
+Boi = Bo.iloc[0]  # Bo inicial
+Rsi = Rs.iloc[0]  # Rs inicial
+Pi =  Pavg.iloc[0]  # Bg inicial
+
+# Cálculo de F y Et
+F = Np * (Bo + (Rp - Rs) * Bg)
+Et = Boi*(((Bo-Boi)+(Rsi-Rs)*Bg)/Boi+(Pi-Pavg)*(cw*Sw+cf)/(1-Sw))
+
+# Agregar los resultados al dataframe
+df["F"] = F
+df["Et"] = Et
+df["F_Et"] = F/Et
+
+# Mostrar los resultados calculados
+print(df)
+```
+
+---
+
+## 📊 Gráfico de Campbell  
+
+El **gráfico de Campbell** muestra una línea horizontal con una intersección en **250 MMSTB**, lo que indica un volumen original de petróleo en sitio aproximado de **250 MMSTB OOIP**.
+
+
+```{python, include=TRUE, echo=TRUE, eval=TRUE}
+import matplotlib.pyplot as plt
+
+# Gráfico de Np vs F_ET
+plt.figure(figsize=(8,5))
+plt.scatter(df["Np"], df["F_Et"], color='blue', label="Datos")
+
+# Calcular la regresión lineal solo con datos limpios
+df_clean = df.dropna(subset=["F_Et"])
+coeficientes = np.polyfit(df_clean["Np"], df_clean["F_Et"], 1)  # Ajuste lineal (grado 1)
+polinomio = np.poly1d(coeficientes)  # Crear función polinómica
+
+# Evaluar la línea de ajuste en los valores de Np limpios
+ajuste_y = polinomio(df_clean["Np"])
+
+# Graficar la línea de ajuste
+plt.plot(df_clean["Np"], ajuste_y, 'r--', label=f"Ajuste lineal: y = {coeficientes[0]:.2f}x + {coeficientes[1]:.2f}")
+
+# Agregar línea horizontal en y=250 (similar a geom_hline)
+plt.axhline(y=250, color='black', linestyle='-', linewidth=1)
+
+# Agregar texto en (x=2, y=270) (similar a geom_text)
+plt.text(5, 270, "N = 250 MMSTB", fontsize=12, color="black")
+
+plt.xlabel("Np")
+plt.ylabel("F_Et")
+plt.ylim(-0, 400)
+plt.title("Gráfico de Campbell ")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+
+## 📊 Gráfico de Havlena-Odeh  
+
+El **gráfico de Havlena-Odeh** muestra una línea recta con una pendiente de **255.67**, lo que indica un volumen original de petróleo en sitio de aproximadamente **256 MMSTB OOIP**.
+
+
+```{python, include=TRUE, echo=TRUE, eval=TRUE}
+# Gráfico de Et vs F
+plt.figure(figsize=(8,5))
+plt.scatter(df["Et"], df["F"], color='blue', label="Datos")
+
+# Calcular la regresión lineal 
+coeficientes = np.polyfit(df["Et"], df["F"], 1)  # Ajuste lineal (grado 1)
+polinomio = np.poly1d(coeficientes)  # Crear función polinómica
+
+# Evaluar la línea de ajuste en los valores de Np limpios
+ajuste_y = polinomio(df["Et"])
+
+# Graficar la línea de ajuste
+plt.plot(df["Et"], ajuste_y, 'r--', label=f"Ajuste lineal: y = {coeficientes[0]:.2f}x + {coeficientes[1]:.2f}")
+
+plt.xlabel("Et")
+plt.ylabel("F")
+plt.ylim(-0, 70)
+plt.title("Havlena–Odeh")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+
+
+## 📈 Interpretación de los Gráficos  
+
+1️⃣ **Si la relación F vs E_t es lineal**, el yacimiento sigue un **comportamiento volumétrico** sin empuje de agua.  
+2️⃣ **Si hay desviaciones, puede indicar presencia de empuje de agua o un comportamiento no volumétrico.**  
+3️⃣ **El valor de la pendiente de la recta es el volumen original de petróleo en sitio (\( N \)).**  
+
+Este análisis es clave para estimar reservas y tomar decisiones de producción. 🚀  
+
+
+
+```{r, echo=FALSE}
+library(htmltools)
+htmltools::includeHTML("bac_button.html")
+
+```

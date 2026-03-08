@@ -1,0 +1,24 @@
+---
+title: "Acerca De Este Blog"
+description: |
+  
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+```{r, echo = FALSE,  fig.align='center', out.width='100%'}
+
+knitr::include_graphics("images/Portada Facebook.png")
+
+```
+
+
+
+Como entusiasta de la programación e ingeniero petrolero este blog surge de las ganas de compartir lo aprendido y lo encontrado acerca de diferentes temas y su aplicación mediante la programación en diferentes lenguajes. 
+
+En este espacio encontraras resúmenes de conceptos básicos de las diferentes áreas de la ingeniería petrolera y tutoriales de cómo aplicarlos mediante códigos en R y Python.
+
+
+Además, podrás acceder a la aplicación web, construida con R Shiny, en cual podrás visualizar e interactuar con dichos conceptos para tener un aprendizaje activo.   

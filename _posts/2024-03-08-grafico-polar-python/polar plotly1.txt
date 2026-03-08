@@ -1,0 +1,48 @@
+
+```{python, echo=FALSE, results = "hide"}
+
+import plotly.graph_objects as go
+
+
+# Crear la figura polar
+fig = go.Figure()
+fig.show='none'
+
+# Agregar el trazo del gráfico polar
+fig.add_trace(go.Scatterpolar(
+      r=data,
+      theta=labels,
+      fill='toself',
+      name='Production'
+))
+
+# Personalizar el aspecto del gráfico
+fig.update_layout(
+    polar=dict(
+        radialaxis=dict(
+          visible=True,
+          range=[0, max(data)]
+        )),
+    showlegend=False
+)
+
+# Añadir anotaciones, una por cada etiqueta
+for label, value in zip(labels, data[:-1]):  # omitir el valor añadido al final que cierra el círculo
+    fig.add_annotation(
+        x=value,
+        y=label,
+        text=label,
+        showarrow=False,
+        font=dict(size=10)
+    )
+
+
+
+```
+
+
+```{python, echo=TRUE, results = "hide"}
+# Mostrar la figura
+fig.show()
+
+```

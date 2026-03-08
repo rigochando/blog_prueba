@@ -1,0 +1,56 @@
+"0","# Gráfico de F vs Et"
+"0","plt.figure(figsize=(8,5))"
+"1","<Figure size 800x500 with 0 Axes>
+"
+"0","plt.scatter(Et, F, color='blue', label=""Datos"")"
+"2","Traceback (most recent call last):
+  File ""<string>"", line 1, in <module>
+NameError: name 'Et' is not defined
+"
+"0","plt.plot(Et, np.poly1d(np.polyfit(Et, F, 1))(Et), 'r--', label=""Ajuste Lineal"")"
+"2","Traceback (most recent call last):
+  File ""<string>"", line 1, in <module>
+NameError: name 'Et' is not defined
+"
+"0","plt.xlabel(""E_t"")"
+"1","Text(0.5, 0, 'E_t')
+"
+"0","plt.ylabel(""F"")"
+"1","Text(0, 0.5, 'F')
+"
+"0","plt.title(""Gráfico de Havlena-Odeh"")"
+"1","Text(0.5, 1.0, 'Gráfico de Havlena-Odeh')
+"
+"0","plt.legend()"
+"2","<string>:1: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+"
+"1","<matplotlib.legend.Legend object at 0x000001FD31FBFD90>
+"
+"0","plt.grid()"
+"0","plt.show()"
+"0",""
+"0","# Gráfico de (F - We) vs Et"
+"0","We = df[""We""]  # Agua invadida (si aplica)"
+"0","F_We = F - We  # Ajuste con el acuífero"
+"0",""
+"0","plt.figure(figsize=(8,5))"
+"1","<Figure size 800x500 with 0 Axes>
+"
+"0","plt.scatter(Et, F_We, color='green', label=""Datos"")"
+"0","plt.plot(Et, np.poly1d(np.polyfit(Et, F_We, 1))(Et), 'r--', label=""Ajuste Lineal"")"
+"0","plt.xlabel(""E_t"")"
+"1","Text(0.5, 0, 'E_t')
+"
+"0","plt.ylabel(""F - W_e"")"
+"1","Text(0, 0.5, 'F - W_e')
+"
+"0","plt.title(""Gráfico de Campbell"")"
+"1","Text(0.5, 1.0, 'Gráfico de Campbell')
+"
+"0","plt.legend()"
+"2","<string>:1: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+"
+"1","<matplotlib.legend.Legend object at 0x000001FD32011450>
+"
+"0","plt.grid()"
+"0","plt.show()"

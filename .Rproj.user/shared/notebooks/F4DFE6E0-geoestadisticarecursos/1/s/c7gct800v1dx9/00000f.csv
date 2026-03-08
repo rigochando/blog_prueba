@@ -1,0 +1,73 @@
+"0","import geostatspy.GSLIB as GSLIB          # GSLIB utilies, visualization and wrapper"
+"0","import geostatspy.geostats as geostats    # GSLIB methods convert to Python        "
+"2","Traceback (most recent call last):
+  File ""<string>"", line 1, in <module>
+  File ""[90m]8;line = 122;file://C:\Users\rigoc\AppData\Local\R\win-library\4.3\reticulate\python\rpytools\loader.pyC:\Users\rigoc\AppData\Local\R\win-library\4.3\reticulate\python\rpytools\loader.py]8;;[39m"", line 122, in _find_and_load_hook
+    return _run_hook(name, _hook)
+  File ""[90m]8;line = 96;file://C:\Users\rigoc\AppData\Local\R\win-library\4.3\reticulate\python\rpytools\loader.pyC:\Users\rigoc\AppData\Local\R\win-library\4.3\reticulate\python\rpytools\loader.py]8;;[39m"", line 96, in _run_hook
+    module = hook()
+  File ""[90m]8;line = 120;file://C:\Users\rigoc\AppData\Local\R\win-library\4.3\reticulate\python\rpytools\loader.pyC:\Users\rigoc\AppData\Local\R\win-library\4.3\reticulate\python\rpytools\loader.py]8;;[39m"", line 120, in _hook
+    return _find_and_load(name, import_)
+  File ""[90m]8;line = 24;file://C:\Users\rigoc\AppData\Roaming\Python\Python313\site-packages\geostatspy\geostats.pyC:\Users\rigoc\AppData\Roaming\Python\Python313\site-packages\geostatspy\geostats.py]8;;[39m"", line 24, in <module>
+    from numba import jit  # for numerical speed up
+    ^^^^^^^^^^^^^^^^^^^^^
+  File ""[90m]8;line = 122;file://C:\Users\rigoc\AppData\Local\R\win-library\4.3\reticulate\python\rpytools\loader.pyC:\Users\rigoc\AppData\Local\R\win-library\4.3\reticulate\python\rpytools\loader.py]8;;[39m"", line 122, in _find_and_load_hook
+    return _run_hook(name, _hook)
+  File ""[90m]8;line = 96;file://C:\Users\rigoc\AppData\Local\R\win-library\4.3\reticulate\python\rpytools\loader.pyC:\Users\rigoc\AppData\Local\R\win-library\4.3\reticulate\python\rpytools\loader.py]8;;[39m"", line 96, in _run_hook
+    module = hook()
+  File ""[90m]8;line = 120;file://C:\Users\rigoc\AppData\Local\R\win-library\4.3\reticulate\python\rpytools\loader.pyC:\Users\rigoc\AppData\Local\R\win-library\4.3\reticulate\python\rpytools\loader.py]8;;[39m"", line 120, in _hook
+    return _find_and_load(name, import_)
+  File ""[90m]8;line = 59;file://C:\Users\rigoc\AppData\Roaming\Python\Python313\site-packages\numba\__init__.pyC:\Users\rigoc\AppData\Roaming\Python\Python313\site-packages\numba\__init__.py]8;;[39m"", line 59, in <module>
+    _ensure_critical_deps()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File ""[90m]8;line = 45;file://C:\Users\rigoc\AppData\Roaming\Python\Python313\site-packages\numba\__init__.pyC:\Users\rigoc\AppData\Roaming\Python\Python313\site-packages\numba\__init__.py]8;;[39m"", line 45, in _ensure_critical_deps
+    raise ImportError(msg)
+ImportError: Numba needs NumPy 2.1 or less. Got NumPy 2.2.
+"
+"0","import numpy as np                        # ndarrys for gridded data"
+"0","import pandas as pd                       # DataFrames for tabular data"
+"0","import os                                 # set working directory, run executables"
+"0","import matplotlib.pyplot as plt           # for plotting"
+"0","from scipy import stats                   # summary statistics"
+"0",""
+"0","df = pd.read_csv('sample_data_biased.csv')     # load our data table (wrong name!)"
+"0","df.head(n=13)    "
+"1","      X    Y  Facies  Porosity         Perm
+0   100  900       1  0.115359     5.736104
+1   100  800       1  0.136425    17.211462
+2   100  600       1  0.135810    43.724752
+3   100  500       0  0.094414     1.609942
+4   100  100       0  0.113049    10.886001
+5   200  800       1  0.154648   106.491795
+6   200  700       1  0.153113   140.976324
+7   200  500       1  0.126167    12.548074
+8   200  400       0  0.094750     1.208561
+9   200  100       1  0.150961    44.687430
+10  300  800     "
+"0","df.describe()"
+"1","  1  0.199227  1079.709291
+11  300  700       1  0.154220   179.491695
+12  300  500       1  0.137502    38.164911
+"
+"1","                X           Y      Facies    Porosity         Perm
+count  289.000000  289.000000  289.000000  289.000000   289.000000
+mean   475.813149  529.692042    0.813149    0.134744   207.832368
+std    254.277530  300.895374    0.390468    0.037745   559.359350
+min      0.000000    9.000000    0.000000    0.058548     0.075819
+25%    300.000000  269.000000    1.000000    0.106318     3.634086
+50%    430.000000  549.000000    1.000000    0.126167    14.908970
+75%    670.000000  819.000000    1.0"
+"1","00000    0.154220    71.454424
+max    990.000000  999.000000    1.000000    0.228790  5308.842566
+"
+"0","xmin = 0.0; xmax = 1000.0               # range of x values"
+"0","ymin = 0.0; ymax = 1000.0               # range of y values"
+"0","pormin = 0.05; pormax = 0.25;           # range of porosity values"
+"0","cmap = plt.cm.inferno                   # color map"
+"0",""
+"0","GSLIB.locmap"
+"1","<function locmap at 0x000001913CC709A0>
+"
+"0","GSLIB.locmap(df,'X','Y','Porosity',xmin,xmax,ymin,ymax,pormin,pormax,'Well Data - Porosity','X(m)','Y(m)','Porosity (fraction)',cmap,'locmap_Porosity')"
+"1","<matplotlib.collections.PathCollection object at 0x000001913CCBE0D0>
+"

@@ -1,0 +1,112 @@
+---
+title: "Tipo de roca con python"
+description: |
+  Cálculo de radio de garganta poral para agrupar datos petrofísicos en tipo de roca con Python
+author:
+  - name: Rigoberto Chandomi
+    url: https://www.linkedin.com/in/rigobertochandomi/
+date: 2023-12-20
+output:
+  distill::distill_article:
+    self_contained: false
+categories:
+  - Python
+  - Ingenería de yacimientos
+  - Petrofísica
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+
+La técnica de Tipo de roca (Rock Typing) es el proceso de dividir la roca del yacimiento en un número específico de grupos en función de los cambios de las propiedades petrofísicas; en este ejemplo utilizamos datos de núcleos, porosidad y permeabilidad del campo Volve. Este proceso se utiliza a menudo en la simulación de yacimientos para agrupar las funciones fluido-roca, la permeabilidad relativa y las curvas de presión capilar. 
+
+Existen varios métodos para estimar el tamaño de la garganta de los poros: Pittman, Winland, Kolodzie y Aguile, la mayoría de ellos ajustan el radio de garganta poral a partir del experimento de presión capilar por inyección de mercurio a una cierta saturación de mercurio, utilizando regresión lineal multiple. 
+
+En este ejemplo, utilizamos la correlación de Winland para estimar el radio de la garganta de los poros y, a continuación, agrupamos según este parámetro.
+
+
+
+$$ log(R35) = 0.588\ log(k) - 0.588\ log(\phi)- 0.966$$
+
+donde:
+
+$R35 = pore \ throat \ radius \ at \ mercury \ saturation \ of \ 35%, \ microns$
+
+$k = air-permeability, \ md$
+
+$\phi = porosity, \ fraction$
+
+Primero cargamos los datos de núcleos por medio de un archivo CSV, en el dataset tenemos 4 columnas: WELL, MD, POROSITY y PERMEABILIDAD, la primera nos indica a que pozo pertenece la muestra, MD es la profundidad desarrollada de la muestra y después tenemos las columnas de porosidad y permeabilidad. 
+
+
+```{python, echo=TRUE}
+import pandas as pd
+
+data = pd.read_csv('Core_data.csv')
+data
+
+```
+
+Usando la ecuación de Winland, se estima el radio de garganta poral (PTS). Para ello cargamos las librerías math y numpy para hacer uso de la función log10()
+
+
+```{python, echo=TRUE}
+import math
+import numpy as np
+
+data["PTS"] = 10**(0.588*np.log10(data.PERMEABILITY) - 0.864*np.log10(data.POROSITY) - 0.996)
+
+data
+
+
+```
+
+
+Una vez que tenemos calculado el radio de garganta poral, se crea una variable categórica usando los siguientes rangos para la subdivisión, para ello usamos la función cut() de Pandas
+
+|Pore-throat radius, microns| Rock Type|
+|:----|:----|
+|<0.1|Nano|
+|0.1-0.5|Micro|
+|0.5-2|Meso|
+|2-10|Macro|
+|>10|Mega|
+
+
+```{python, echo=TRUE}
+
+data["RT"] = pd.cut(data.PTS, bins = [0,0.1,0.5,2,10,10000000], 
+                    labels = ["Nano", "Micro", "Meso", "Macro", "Mega"])
+data["RT_n"] = pd.cut(data.PTS, bins = [0,0.1,0.5,2,10,10000000], 
+                      labels = [1,2,3,4,5])
+
+data
+
+data.to_csv('RT_cores.csv')
+```
+
+Ahora podemos crear un gráfico semilog porosidad contra permeabilidad coloreado por tipo de roca usando la librería matplotlib. Esto nos muestra a que tipo de roca pertenece cada muestra en la cual el tipo de Mega es mejor calidad y el tipo de roca Nano de peor calidad. 
+
+```{python, echo=TRUE}
+
+import matplotlib.pyplot as plt
+
+plt.scatter(data.POROSITY,data.PERMEABILITY, c = data.RT_n, alpha=0.8);
+plt.xlabel('Porosity');
+plt.ylabel('Permeability');
+plt.yscale('log');
+plt.ylim(0.0001,100000);
+plt.show();
+
+```
+
+
+```{r, echo=FALSE}
+library(htmltools)
+htmltools::includeHTML("bac_button.html")
+```
+
+

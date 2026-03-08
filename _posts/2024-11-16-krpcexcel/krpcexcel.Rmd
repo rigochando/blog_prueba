@@ -1,0 +1,63 @@
+---
+title: "Generación de curvas de permeabilidades relativas en Excel"
+description: |
+  Genera un set de curvas de permeabilidades relativas y presión capilar en Excel para usarlo en un modelo de simulación.
+author:
+  - name: Rigoberto Chandomi
+    url: https://www.linkedin.com/in/rigobertochandomi/
+date: 2024-11-16
+preview: Imagen2.png
+output:
+  distill::distill_article:
+    self_contained: false
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+En este ejemplo te muestro como generar un set de curvas de permeabilidades relativas en Excel. Para ello vamos a hacer uso de las ecuaciones analíticas de permeabilidades relativas las cuales se basan en los exponentes de Corey. Estos exponentes que se definen en cada una de las curvas tanto para el sistema agua aceite como para el sistema gas aceite. A partir de ese valor y algunos otros valores de entrada los cuales pueden ser obtenidos de datos de núcleos o estimaciones a partir de otros métodos podemos generar un set de curvas de relativas el cual puede ser usado en modelos de yacimientos como es simulación numérica o balance de materia
+
+
+![](imagen1.png){width=100%}
+
+
+Para este ejemplo disponemos de la siguiente información. Para cada uno de los sistemas tenemos la saturación de agua inicial, saturación de aceite residual, permeabilidad relativa de aceite, agua y gas máxima, la presión capilar máxima y el exponente para cada una de las curvas en este caso para la curva 
+
+El objetivo es generar una tabla en la que tengamos para cada valor de saturación de agua un valor de permeabilidad relativa al agua, permeabilidad relativa al aceite y de presión capilar para obtener un set de curvas para el sistema agua-aceite y gas-aceite
+
+
+![](imagen3.png){width=60%}
+
+Primero se define una serie de valores de Sw dentro del rango de Swi y 1-Sor, después aplicamos para cada curva su ecuación correspondiente. De esta forma obtenemos para el sistema agua-aceite las curvas de Krw, Kro y Pc, de manera similar se realiza para el sistema gas-aceite obteniendo Krg, Kro y Pc. 
+
+Posteriormente podemos generar el gráfico para cada sistema asegurándonos que cumplas con las consideraciones iniciales y tengan una forma lógica. 
+
+
+![](imagen4.png){width=60%}
+
+En el siguiente video puedes encontrar el mismo procedimiento
+
+```{r, echo=FALSE}
+library(htmltools)
+
+tags$iframe(
+  src = "https://www.youtube.com/embed/YfkYgcQgb4k",
+  width = "560",
+  height = "315",
+  frameborder = "0",
+  allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+  allowfullscreen = TRUE
+)
+```
+
+
+```{r, echo=FALSE}
+library(htmltools)
+htmltools::includeHTML("bac_button.html")
+
+```
+
+
+

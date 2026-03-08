@@ -1,0 +1,91 @@
+---
+title: "Reticulate en R"
+description: |
+  Carga archivos LAS con la librera Welly de Python desde R 
+author:
+  - name: Rigoberto Chandomi
+    url: https://www.linkedin.com/in/rigobertochandomi/
+date: 2023-11-20
+preview: Reticulate.png
+output:
+  distill::distill_article:
+    self_contained: false
+categories:
+  - R
+  - Python
+  - Petrofísica
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+El paquete reticulate proporciona un amplio conjunto de herramientas para la interoperabilidad entre Python y R. El paquete incluye facilidades para:
+
+Llamar a Python desde R en una variedad de formas, incluyendo R Markdown, scripts de Python, importación de módulos de Python, y el uso de Python de forma interactiva dentro de una sesión de R.
+
+Traducción entre objetos R y Python (por ejemplo, entre dataframes R y Pandas, o entre matrices R y matrices NumPy).
+
+Vinculación flexible a diferentes versiones de Python, incluyendo entornos virtuales y entornos Conda.
+
+
+![](Reticulate.png){width=25%}
+
+En este ejemplo cargamos los paquetes reticulate y dplyr para utilizar las librerías de Python y manipular datos. Podemos especificar la ruta de python o utilizar la variable path por defecto
+
+```{r, echo=TRUE}
+#install.packages("reticulate")
+library(reticulate)
+library(dplyr)
+use_python("C:/Python37")
+```
+
+Primero Cargamos las librerías python; welly para leer archivos .las y numpy para manejar arrays y dataframes. En la función import() el parámetro module es el nombre del módulo de Python, el parámetro convert indica si los objetos de Python se convertirán automáticamente a su equivalente en R.
+
+```{r, echo=TRUE}
+wl <- import(module = "welly",convert = FALSE)
+np <- import(module = "numpy",convert = FALSE)
+```
+
+Cargamos de datos desd un archvo *.las, en este caso son datos de registro de un pozo de campo Volve, tomados de un conjunto de datos público. Usamos el operador $ para llamar laa funciones de librerías python
+
+```{r, echo=TRUE}
+w1.las =  wl$Well$from_las('159-19A_LFP.las')
+```
+
+Después de leer el archivo LAS podemos convertirlo en pandas dataframe, y luego en un objeto equivalente de R con la función py_to_r()
+
+
+```{r, echo=TRUE}
+#convert to pandas dataframe
+w1.pyDF = wl$Well$df(w1.las)
+
+#Convert to R object
+w1.rDF <- py_to_r(w1.pyDF)
+
+```
+
+Ahora podemos manipular los datos de registro en el ambiente R. Usando la función select() del paquete dplyr, obtenemos sólo 5 variables (columnas) del dataframe y usando la función summary se muestra un resumen estadistico de cada variable. 
+
+```{r, echo=TRUE}
+#Select 5 columns
+W1.log <- w1.rDF %>%
+       select(LFP_GR,LFP_DT,LFP_NPHI,LFP_RHOB,LFP_RT)
+
+#Set columns names
+colnames(W1.log) <- c("GR","DT","NPHI","RHOB","RT")
+
+head(W1.log)
+summary(W1.log)
+
+```
+
+
+```{r, echo=FALSE}
+library(htmltools)
+htmltools::includeHTML("bac_button.html")
+
+```
+
+

@@ -1,0 +1,139 @@
+---
+title: "Generación de histograma de Porosidad con Python"
+description: |
+  Uso de Matplotlib y Pandas para crear un histograma
+author:
+  - name: Rigoberto Chandomi
+    url: https://www.linkedin.com/in/rigobertochandomi/
+date: 2024-03-31
+output:
+  distill::distill_article:
+    self_contained: false
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+En el análisis de datos geológicos, comprender la distribución de la porosidad de un yacimiento puede ser fundamental para la evaluación de su potencial productivo. La permeabilidad, que mide la capacidad del yacimiento para almacenar fluidos, puede variar significativamente, lo que hace útil una representación para visualizar su distribución.
+
+En este tutorial, utilizaremos Python y la biblioteca Matplotlib para generar un histograma que nos permita visualizar la distribución de la porosidad de muestras de núcleos de un conjunto de datos. Matplotlib es una biblioteca de trazado extensamente utilizada en Python, que ofrece gran flexibilidad para crear visualizaciones de datos.
+
+Paso 1: Instalación de Matplotlib
+Si aún no has instalado Matplotlib, puedes hacerlo ejecutando el siguiente comando en tu terminal o en tu Jupyter Notebook:
+
+```{python, echo=TRUE, eval = FALSE}
+
+pip install matplotlib
+
+```
+
+Paso 2: Cargar los Datos
+Primero, necesitamos cargar los datos del archivo RT_md.csv. Asegúrate de que este archivo esté en la misma carpeta que tu script de Python o notebook, o proporciona la ruta completa al archivo.
+
+```{python, echo=TRUE, eval = TRUE}
+
+import pandas as pd
+
+data = pd.read_csv('RT_md.csv')
+
+print(data.head())
+
+```
+Paso 3: Creación del Histograma
+Ahora que tenemos los datos cargados en un DataFrame de pandas, podemos proceder a generar el histograma de la columna POROSITY
+
+
+```{python, echo=TRUE, eval = TRUE}
+
+import matplotlib.pyplot as plt
+
+# Generar el histograma
+plt.figure(figsize=(10, 6))
+plt.hist(data['POROSITY'], bins=20, color='skyblue', edgecolor='black');
+
+# Configuración del gráfico
+plt.title('Distribución de la Permeabilidad');
+plt.xlabel('Porosidad (fracción)');
+plt.ylabel('Frecuencia');
+
+
+plt.grid(True, which="both", ls="--", color='0.9');
+plt.show();
+
+```
+Matplotlib permite una amplia gama de personalizaciones. Por ejemplo, puedes cambiar el número de bins para modificar la granularidad del histograma, ajustar los colores y estilos de línea, o añadir anotaciones al gráfico.
+
+La visualización de datos por categorías es una práctica común en la exploración de datos, ya que proporciona insights sobre cómo las características de interés se distribuyen a través de diferentes grupos. En este caso, utilizaremos la columna WELL del dataset Core_data.csv para colorear el histograma de permeabilidad, permitiéndonos observar las diferencias en la distribución de la porosidad entre los diferentes pozos.
+
+
+Primero, asegurémonos de que los datos están cargados y de que hemos identificado los pozos únicos presentes en el dataset.
+
+Para cada pozo en nuestros datos, generaremos un conjunto de barras en el histograma, utilizando un color diferente para cada uno. Para mantener la claridad visual, también incluiremos una leyenda que indique qué color corresponde a cada pozo.
+
+```{python, echo=TRUE, eval = TRUE}
+wells = data['WELL'].unique()
+
+
+plt.figure(figsize=(12, 8));
+
+colors = ['blue', 'green', 'red', 'purple', 'orange', 'brown']  # Asumiendo un máximo de 6 pozos para simplificar
+for i, well in enumerate(wells):
+    subset = data[data['WELL'] == well];
+    plt.hist(subset['POROSITY'], bins=50, color=colors[i], alpha=0.5, edgecolor='black', label=f'Pozo {well}');
+
+plt.title('Distribución de la Permeabilidad por Pozo');
+plt.xlabel('Porosidad (fracción)');
+plt.ylabel('Frecuencia');
+plt.legend();
+
+plt.grid(True, which="both", ls="--", color='0.9');
+plt.show();
+```
+
+
+Consideraciones Adicionales
+
+Colores y Transparencia: Seleccionar una paleta de colores distinta y ajustar la transparencia (alpha) puede ayudar a manejar gráficos con muchas categorías o con superposiciones significativas.
+
+Este enfoque nos permite visualizar y comparar fácilmente la distribución de la porosidad entre diferentes pozos, identificando patrones o diferencias clave que podrían ser relevantes para análisis geológicos o de producción más detallados.
+
+
+Otra opción para la generación de un histograma coloreado por una variable es la función plot.hist() de pandas, el cual junto con la función pivot() se define que genera un histograma de la porosidad coloreado por pozo. Esta es una opción muy ágil para esto.  
+
+
+```{python, echo=TRUE, eval = TRUE}
+
+# pivot and plot
+plt.figure(figsize=(12, 8))
+
+data.pivot(columns="WELL", values="POROSITY").plot.hist(bins=100, alpha=0.5);
+
+plt.show()
+
+
+
+```
+
+
+
+```{python, echo=TRUE, eval = TRUE}
+import seaborn as sns
+
+
+fig, ax = plt.subplots(figsize=(10, 10))
+sns.histplot(data=data, x='POROSITY', hue='WELL', stat='count', edgecolor=None);
+ax.set_title('Porosidad')
+```
+
+Podemos observar que con pandas y seaborn creamos un histograma coloreado por una variable con muy pocas líneas de código al comparar con Matplotlib.  
+
+
+
+```{r, echo=FALSE}
+library(htmltools)
+htmltools::includeHTML("bac_button.html")
+
+```
+

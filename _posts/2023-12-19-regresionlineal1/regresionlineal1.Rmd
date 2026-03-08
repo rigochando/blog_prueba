@@ -1,0 +1,99 @@
+---
+title: "Regresión lineal simple: Examplo con Función - Y"
+description: |
+  Uso de la función - Y para validar resultados de prueba de liberación diferencial usando R
+author:
+  - name: Rigoberto Chandomi
+    url: https://www.linkedin.com/in/rigobertochandomi/
+date: 2023-12-19
+output:
+  distill::distill_article:
+    self_contained: false
+categories:
+  - R
+  - Ingenería de yacimientos
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+La presión de burbuja del aceite es el resultado mas importante de la prueba de liberación diferencial. La validación de esta prueba consiste en verificar que la Pb medida se ajuste a la tendencia teórica de los volúmenes relativos y presión
+
+Los datos de volumen relativo suelen requerir un suavizado para corregir las imprecisiones de laboratorio en la medición del volumen total de hidrocarburos justo por debajo de la presión de saturación y también a presiones más bajas. Para suavizar los valores del volumen relativo se utiliza una función de compresibilidad adimensional, comúnmente denominada función Y. La función en su forma matemática sólo está definida por debajo de la presión de saturación y viene dada por la siguiente expresión:
+
+
+$$ Y = \frac{P_{sat}-P}{P(V_{rel})-1}$$
+
+
+
+donde:
+
+$P_{sat} = saturation \ pressure,\ psi$
+
+$P = pressure,\ psi$
+
+$V_{rel} = relative \ volumen \ at  \ pressure  \ p$
+
+
+
+En este ejemplo, los datos de liberación diferencial se ajustan utilizando una regresión lineal simple en R para validar los resultados del experimento. En primer lugar, los datos de liberación diferencial se cargan desde un archivo CSV. El conjunto de datos tiene dos columnas, presión y volumen relativo.
+
+
+```{r, echo=TRUE}
+CCEdata <- read.csv("CCE.csv")
+head(CCEdata)
+```
+
+Utilizando la ecuación anterior, se calcula la función Y a partir de los datos, para ello consideramos que la presión más alta es la presión de burbuja por lo que usamos la función max() para ubicarla. El resultado se almacena en una nueva columna llamada YFuncion en el dataset CCEdata, posteriormente generamos un gráfico usando paquete ggplot2
+
+
+```{r, echo=TRUE}
+CCEdata$Yfunction <- (max(CCEdata$pressure)-CCEdata$pressure)/(CCEdata$pressure*(CCEdata$RV-1))
+head(CCEdata)
+
+library(ggplot2)
+ggplot(data = CCEdata, aes(x = pressure, y = Yfunction)) + 
+  geom_point()
+
+```
+
+Ahora, utilizando la función lm(), se define un modelo de regresión lineal, donde el valor de resultado (y) es la función Y y el predictor es la presión (x). Utilizando la función summary(), se muestran las características principales del modelo. Podemos ver que el coeficiente de determinación está muy cerca de 1, lo que significa un ajuste excelente. Además, la función Y no muestra una desviación superior o inferior.
+
+
+```{r, echo=TRUE}
+FY_model <- lm(Yfunction ~ pressure, data = CCEdata)
+summary(FY_model)
+```
+
+Podemos añadir una columna al dataset CCEdata con los valores ajustados de la función Y para graficarlos juntos
+
+
+
+```{r, echo=TRUE}
+CCEdata$Yfunction_fit <- c(NA, FY_model$fitted.values)
+
+head(CCEdata)
+
+ggplot(data = CCEdata) + 
+  geom_point(aes(x = pressure, y = Yfunction)) + 
+  geom_line(aes(x = pressure, y = Yfunction_fit))
+
+```
+
+
+Referencias
+Ahmed, T (2019) Reservoir Engineering Handbook. Fifth edition.
+
+```{r, echo=FALSE}
+library(htmltools)
+htmltools::includeHTML("bac_button.html")
+
+```
+
+
+
+
+
+

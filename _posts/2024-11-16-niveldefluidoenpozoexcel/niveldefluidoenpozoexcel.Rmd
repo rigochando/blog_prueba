@@ -1,0 +1,68 @@
+---
+title: "Determinación del nivel de fluido en un pozo petrolero en Excel"
+description: |
+  Aprende a calcular el nivel de fluido en un pozo petrolero con Excel
+author:
+  - name: Rigoberto Chandomi
+    url: https://www.linkedin.com/in/rigobertochandomi/
+date: 2024-11-16
+preview: Imagen3.png
+output:
+  distill::distill_article:
+    self_contained: false
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+En este ejemplo te muestro como determinar el nivel de fluido en un pozo petrolero en Excel. Una de las herramientas durante la caracterización de yacimientos es el registro estático de presión por estaciones. Este registro nos permite tener mediciones a diferentes profundidades a lo largo del pozo mientras este permanece cerrado generando un perfil de presiones. Dentro de las principales aplicaciones de esta información es determinar la presión de fondo estática del pozo, identificar los fluidos presentes en el pozo, evaluar el nivel de fluido para el diseño de un sistema artificial de producción y determinar la presencia de agua en el intervalo disparado 
+
+![](imagen1.png){width=100%}
+
+Para este ejemplo vamos a realizar el cálculo de nivel de fluido en Excel. Disponemos de la información que se muestra en la siguiente tabla, en la cual tenemos la profundidad vertical del pozo, la profundidad desarrollada, la presión y temperatura medida en cada estación.
+
+
+![](imagen4.png){width=100%}
+
+Para encontrar el nivel de fluido necesitamos primero entender o visualizar las tendencias de presión, podemos iniciar generando un gráfico de profundidad contra presión en este caso vamos a usar la profundidad vertical porque la presión estaría en función de esta profundidad. En el grafico observamos un cambio de tendencia a cierta profundidad el cual puede estar relacionado a la presencia de diferentes fluidos dentro del pozo. 
+
+
+![](imagen5.png){width=100%}
+
+Para determinar la profundidad del cambio de tendencia vamos a calcular lo que es el gradiente del fluido, este valor nos estaría dando una idea de qué fluidos están presentes en el pozo. Primero vamos a calcular el incremento de presión, simplemente aquí restamos el dato de presión de cada estación y el valor de la estación anterior para calcular con esto podemos calcular lo que es el gradiente del fluido que básicamente es el cambio de presión por cambio de longitud que en este caso sería la diferencia de la profundidad vertical. En la tabla se añaden dos columnas adcionales con dichos calculos.
+
+
+![](imagen6.png){width=100%}
+
+
+Los valores bajos de gradiente nos estarían indicando presencia de gas debido a ese incremento pequeño de presión con la profundidad y valores mayores de gradiente nos estarían indicando presencia de aceite debido al incremento de mayor presión con respecto a la profundidad. Entonces si trazamos dos líneas rectas que pasen por las dos tendencias principales observadas en el gráfico, cruce entre estas dos líneas nos está indicando lo que es el nivel, de manera cualitativa podemos ver que la intersección se encuentra aproximadamente a 1300 metros verticales. 
+
+
+![](imagen3.png){width=100%}
+
+En el siguiente video puedes encontrar el mismo procedimiento
+
+```{r, echo=FALSE}
+library(htmltools)
+
+tags$iframe(
+  src = "https://www.youtube.com/embed/KyBmkRTOWDs",
+  width = "560",
+  height = "315",
+  frameborder = "0",
+  allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+  allowfullscreen = TRUE
+)
+```
+
+
+```{r, echo=FALSE}
+library(htmltools)
+htmltools::includeHTML("bac_button.html")
+
+```
+
+
+
+
